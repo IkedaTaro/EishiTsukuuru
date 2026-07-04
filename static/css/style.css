@@ -1,0 +1,33 @@
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+    background-color: #ffffff;
+    color: #333333;
+}
+
+.tab-content {
+    background-color: #ffffff;
+    min-height: 80vh;
+}
+
+.card-header {
+    font-weight: bold;
+    background-color: #f8f9fa;
+}
+
+textarea {
+    resize: vertical;
+}
+
+#dictResults span {
+    display: inline-block;
+    padding: 2px 8px;
+    margin: 2px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    font-size: 0.9em;
+    cursor: pointer;
+}
+
+#dictResults span:hover {
+    background-color: #dee2e6;
+}

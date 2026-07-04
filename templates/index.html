@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英詩ツクール - Eishi Tsukuuru</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- vis-network CSS -->
+    <link href="https://unpkg.com/vis-network/standalone/umd/vis-network.min.css" rel="stylesheet" type="text/css" />
+    <!-- Custom CSS -->
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">英詩ツクール (Eishi Tsukuuru)</span>
+            <button class="btn btn-outline-light btn-sm" id="exportBtn">Export to Clipboard</button>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="mindmap-tab" data-bs-toggle="tab" data-bs-target="#mindmap" type="button" role="tab" aria-controls="mindmap" aria-selected="true">Mindmap</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="editor-tab" data-bs-toggle="tab" data-bs-target="#editor" type="button" role="tab" aria-controls="editor" aria-selected="false">Draft Editor</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="polish-tab" data-bs-toggle="tab" data-bs-target="#polish" type="button" role="tab" aria-controls="polish" aria-selected="false">Polish & Dictionary</button>
+            </li>
+        </ul>
+
+        <!-- Tab panes -->
+        <div class="tab-content border border-top-0 p-3" id="myTabContent">
+            
+            <!-- Tab 1: Mindmap -->
+            <div class="tab-pane fade show active" id="mindmap" role="tabpanel" aria-labelledby="mindmap-tab">
+                <div class="mb-2">
+                    <input type="text" id="newNodeLabel" class="form-control d-inline-block w-auto" placeholder="New idea...">
+                    <button id="addNodeBtn" class="btn btn-primary">Add Node</button>
+                    <button id="clearMindmapBtn" class="btn btn-danger float-end">Clear All</button>
+                </div>
+                <div id="mindmapNetwork" class="border" style="height: 600px; background-color: #f8f9fa;"></div>
+            </div>
+
+            <!-- Tab 2: Draft Editor -->
+            <div class="tab-pane fade" id="editor" role="tabpanel" aria-labelledby="editor-tab">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Japanese (日本語)</h5>
+                        <textarea id="jpEditor" class="form-control" rows="20" placeholder="日本語でアイデアや下書きを書き出しましょう..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>English Draft (英語)</h5>
+                        <textarea id="enEditor" class="form-control" rows="20" placeholder="Write your English draft here..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Polish & Dictionary -->
+            <div class="tab-pane fade" id="polish" role="tabpanel" aria-labelledby="polish-tab">
+                <div class="row">
+                    
+                    <!-- Left Column: Search & Analyze -->
+                    <div class="col-md-6">
+                        <div class="card mb-3">
+                            <div class="card-header">Dictionary & Rhyme (Datamuse)</div>
+                            <div class="card-body">
+                                <div class="input-group mb-3">
+                                    <input type="text" id="dictWordInput" class="form-control" placeholder="Enter a word...">
+                                    <button class="btn btn-outline-secondary" type="button" id="searchSynonymsBtn">Synonyms</button>
+                                    <button class="btn btn-outline-secondary" type="button" id="searchRhymesBtn">Rhymes</button>
+                                </div>
+                                <div id="dictResults" class="p-2 border rounded bg-light" style="min-height: 100px; max-height: 200px; overflow-y: auto;">
+                                    Results will appear here.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-header">Syllable & Rhyme Check (Backend NLTK)</div>
+                            <div class="card-body">
+                                <h6>Count Syllables</h6>
+                                <div class="input-group mb-3">
+                                    <input type="text" id="syllableInput" class="form-control" placeholder="Enter word...">
+                                    <button class="btn btn-outline-secondary" type="button" id="countSyllablesBtn">Count</button>
+                                </div>
+                                <div id="syllableResult" class="mb-3 text-primary"></div>
+
+                                <h6>Check Rhyme (Perfect & Slant)</h6>
+                                <div class="input-group mb-3">
+                                    <input type="text" id="rhymeWord1" class="form-control" placeholder="Word 1">
+                                    <input type="text" id="rhymeWord2" class="form-control" placeholder="Word 2">
+                                    <button class="btn btn-outline-secondary" type="button" id="checkRhymeBtn">Check</button>
+                                </div>
+                                <div id="rhymeResult" class="text-primary"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Poetic Paraphrase -->
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header">Poetic Paraphrase (AI)</div>
+                            <div class="card-body d-flex flex-column">
+                                <p class="text-muted small">Enter a simple English phrase to get poetic alternatives.</p>
+                                <textarea id="paraphraseInput" class="form-control mb-3" rows="4" placeholder="e.g. get the sunlight"></textarea>
+                                <button id="paraphraseBtn" class="btn btn-primary mb-3">Make it Poetic</button>
+                                <h6>AI Suggestion:</h6>
+                                <div id="paraphraseResult" class="p-3 border rounded bg-light flex-grow-1">
+                                    Awaiting input...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- vis-network JS -->
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="/static/js/mindmap.js"></script>
+    <script src="/static/js/editor.js"></script>
+    <script src="/static/js/polish.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
