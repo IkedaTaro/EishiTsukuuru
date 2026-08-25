@@ -3,3 +3,4 @@ nltk
 requests
 google-generativeai
 python-dotenv
+gunicorn
